@@ -134,11 +134,11 @@ WatchFace({
       const hh = time.getHours()
       const mm = time.getMinutes()
       const pad = (n) => (n < 10 ? '0' + n : '' + n)
-      clock.setProperty(UI.prop.MORE, { text: pad(hh) + ':' + pad(mm) })
+      clock.setProperty(UI.prop.TEXT, pad(hh) + ':' + pad(mm))
     }
 
     updateClock()
-    clockTimer = timer.createTimer(1000, 1000, updateClock)
+    clockTimer = timer.createTimer(1000, 1000, updateClock, {})
   },
 
   onDestroy() {
@@ -154,7 +154,8 @@ WatchFace({
 - `TEXT` uses `text`, `text_size`, `color`, `align_h`, `align_v`, `text_style`, `char_space`. Native text uses the system font; exact font metrics need a device or simulator check.
 - `IMG` requires `src`, `x`, `y`; optional `w`, `h`, `pos_x`, `pos_y`, `angle`, `center_x`, `center_y`. If `w`/`h` are omitted, the image's own size is used. Use 24/32-bit PNG (RGB/RGBA).
 - `FILL_RECT`, `STROKE_RECT`, `ARC`, `CIRCLE`, `CANVAS`, `IMG_ANIM`, `TEXT_IMG`, `IMG_LEVEL`, `IMG_CLICK`, `BUTTON` exist in the watchface widget set.
-- Updating a `FILL_RECT` with `prop.MORE` requires the geometry (`x`, `y`, `w`, `h`) and style fields again. Hide a zero-width fill with `prop.VISIBLE`, or clamp the width to a minimum.
+- Updating a `TEXT` widget: use `widget.setProperty(UI.prop.TEXT, '10:09')`. `prop.MORE` is for multi-field geometry/style updates; when using `MORE` on `FILL_RECT` or `ARC`, pass the full geometry and style fields again (`x`, `y`, `w`, `h`, `radius`, angles, color, width). On some firmware, text passed only through `MORE` does not refresh.
+- `timer.createTimer(delay, repeat, callback, option)` takes a fourth `option` argument (pass `{}` when unused). Omitting it can leave the timer silent, which shows up as a clock frozen at the value drawn in `build()`. Always keep the returned timer id and call `timer.stopTimer(id)` in `onDestroy`.
 - `ARC` parameters: `x`, `y`, `w`, `h`, `radius`, `start_angle`, `end_angle`, `line_width`, `color`. Angles are clockwise degrees with 0 at 3 o'clock, so -90 starts at 12 o'clock. Verify radius, stroke caps, and box geometry on hardware.
 - Rotate hands with `angle` around `center_x`/`center_y`, positioning with `pos_x`/`pos_y` inside the widget box.
 - Never clone native UI tables: `Object.assign({}, UI.widget)` / spread produces `{}` for the native host objects on QuickJS and renders a black page. Keep direct references (`const W = UI.widget`) and read properties from them.
@@ -191,7 +192,8 @@ heart.onLastChange(cb); heart.offLastChange(cb)
 heart.onCurrentChange(cb); heart.offCurrentChange(cb)
 ```
 
-- **`Time` has no generic change event.** `onPerMinute`, `onPerDay`, and `onPerHourEnd` exist, but a 1 second `timer.createTimer(1000, 1000, update)` is the usual way to refresh HH:MM (and date) reliably. Stop the timer in `onDestroy`.
+- **`Time` has no generic change event.** `onPerMinute`, `onPerDay`, and `onPerHourEnd` exist, but a 1 second `timer.createTimer(1000, 1000, update, {})` is the usual way to refresh HH:MM (and date) reliably. Update the text widgets with `prop.TEXT` inside the callback, and stop the timer in `onDestroy`.
+- **If the clock freezes at the installation time**, the face rendered once in `build()` and the refresh path is not running. Check that `createTimer` got its fourth option argument, that the callback updates text with `prop.TEXT`, and that the `Time` getters are called inside the callback rather than cached once at build time.
 - **`Step` goal** comes from `step.getTarget()`. Fall back to a default (for example 8000) when it returns `0` or is missing, and clamp the progress ratio to 0..1.
 - **`HeartRate.getLast()`** returns the latest value and may be 0 before a measurement. Show `--` and an empty gauge in that case.
 - **Use `onChange`/`offChange`** (or `onLastChange`/`offLastChange`) instead of `addEventListener(hmSensor.event.CHANGE, ...)`; unregister everything in `onDestroy`.
