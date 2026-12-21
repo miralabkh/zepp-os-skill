@@ -18,7 +18,7 @@ The goal is a skill that helps Claude write code that actually runs on a Zepp OS
 - **Extensions** — SecondaryWidget, Shortcut Cards, Custom Keyboard Widget, Workout Extension.
 - **Recipes** — a complete record → chunked upload → transcribe flow, permissions, cross-page data, grouped widgets, debugging, deployment.
 - **Troubleshooting** — build-stage errors, qjsc/ZML compatibility, preview/install problems, simulator fixes, logs, Opus conversion.
-- **Watchfaces** — manifest, `hmUI` drawing, sensor/time sources, submission.
+- **Watchfaces**: manifest, `@zos/ui` drawing, `@zos/sensor` time, steps and heart rate, sensor permissions, RUN button jumps, submission.
 
 ## Install
 
@@ -64,7 +64,7 @@ zepp-os/
     ├── recipes.md              # voice-note flow, permissions, cross-page data, debugging
     ├── troubleshooting.md      # build errors, qjsc/ZML, simulator, logs, audio conversion
     ├── distribution.md         # packaging, listing, icons, paid apps, review
-    └── watchfaces.md           # watchface manifest, hmUI, data sources
+    └── watchfaces.md           # watchface manifest, @zos/ui, @zos/sensor, permissions, RUN jumps
 ```
 
 `SKILL.md` stays scannable; the reference files carry the detail and are read only when needed.
@@ -75,6 +75,7 @@ zepp-os/
 - Recommends **ZML** (`@zeppos/zml`) for messaging because it is what the current official samples use; raw BLE and MessageBuilder are documented as fallbacks. ZML 0.0.50 does not compile on zeus-cli 1.10.3, so the troubleshooting reference pins 0.0.43 for that toolchain.
 - Records known documentation inconsistencies (stale `designWidth` vs `dw`, broken TransferFile samples, `res.body` being a string on some models, the `event:os.helath` typo) and corrected 2.0 APIs (`showToast` takes `content`, `queryPermission` returns an array, `createModal` uses `autoHide` and a `{ type }` click object).
 - Two audio constraints worth knowing before designing a voice-note app: the Side Service has no filesystem API, so a file received with `TransferFile` cannot be read or uploaded; and the watch's `.opus` file uses a custom packet container that `ffmpeg` cannot open directly.
+- Watchfaces on modern firmware (API 3.0+, verified on API 4.2 / Zepp OS 5.0) use `@zos/ui`, `@zos/sensor`, and `@zos/router` imports. The legacy global `hmUI` / `hmSensor` examples in the official watchface docs are not reliable there: calling a missing global, calling `TIME.addEventListener`, or reading `Step` / `HeartRate` without their permission throws in `build()` and leaves a black face while `zeus build` still passes. The watchfaces reference covers the working pattern, sensor permissions, and the `IMG_CLICK` / `@zos/router` RUN jump.
 - Code samples are illustrative. Verify API_LEVEL and real-device behavior against your SDK and hardware.
 
 ## Contributing

@@ -93,6 +93,7 @@ Older ZML releases pass `-m`; 0.0.50 fails earlier on the class field.
 ## Runtime problems
 
 - **Black screen, no error.** Page lifecycle errors are not always surfaced. Wrap `build()` in `try/catch` and draw a full-screen `FILL_RECT` plus a `TEXT` with `e.message` and a stage label. Log the stack line by line.
+- **Watchface installs but shows a black face.** The package built, but `build()` threw at runtime. On API 3.0+ firmware, common causes are calling legacy globals (`hmSensor`, and sometimes `hmUI`) that are not present in the modern runtime, calling `TIME.addEventListener(...)` (Time has no change event; use a 1 second `timer.createTimer` instead), constructing `Step` or `HeartRate` without `data:user.hd.step` / `data:user.hd.heart_rate` in `app.json.permissions`, or cloning the native `UI.widget` / `UI.prop` tables with `Object.assign` or spread. Import `@zos/ui`, `@zos/sensor`, and `@zos/router` directly, rebuild, and read the device log for the thrown error. `zeus build` exiting 0 does not prove the watchface runs. See `watchfaces.md`.
 - **`cannot read property ... of null` in `build()`.** Do not assign a new object to `this.state` in `onInit`. The framework owns `state`. Use a normal property such as `this.model`, or mutate fields on the initial state object.
 - **Widget creation aborts the page.** Round `px()` values to integers. Do not pass `undefined` handlers (`click_down`, `move`, `click_up`). Avoid empty text and zero `char_space` until tested.
 - **Image does not load.** `src` is relative to the flattened asset root. `assets/default.s/khmer/bg.png` is referenced as `src: 'khmer/bg.png'`.
@@ -179,9 +180,10 @@ Use ffmpeg.wasm if the conversion must happen in a browser.
 3. Is every page listed in `app.json.module.page.pages`?
 4. Does each target have an `assets/<target>.<st>/` folder with an icon?
 5. Is every permission code in `app.json.permissions`?
-6. Does the page draw a visible error when `build()` throws?
-7. Does the flow work with the phone disconnected?
-8. Did you restore brightness and unregister listeners in `onDestroy`?
+6. For a watchface, does the entry import `@zos/ui` and `@zos/sensor` instead of relying on legacy globals, and does it avoid `TIME.addEventListener`?
+7. Does the page draw a visible error when `build()` throws?
+8. Does the flow work with the phone disconnected?
+9. Did you restore brightness and unregister listeners in `onDestroy`?
 
 ## Related references
 

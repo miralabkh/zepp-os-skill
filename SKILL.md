@@ -419,11 +419,14 @@ Full checklist, asset rules, and unknowns: `references/distribution.md`.
 - **Keep widget options native-friendly.** Round `px()` values to integers, do not pass `undefined` handlers (`click_down`, `move`, `click_up`), and avoid empty text or zero `char_space` until tested. The native bridge can reject the whole page.
 - **Image `src` is relative to the flattened asset root.** `assets/default.s/khmer/bg.png` is referenced as `src: 'khmer/bg.png'`, not `assets/khmer/bg.png`.
 - **Page errors are silent.** Wrap `build()` in `try/catch` while developing and draw a full-screen `FILL_RECT` plus a `TEXT` with `e.message` and a stage label. A black screen otherwise gives no clue.
+- **Watchface black screen is usually a runtime throw in `build()`.** `zeus build` passes even when a watchface calls missing legacy globals (`hmUI`, `hmSensor`), uses the nonexistent `TIME` change event, or reads a sensor without its `data:user.hd.*` permission. Use `@zos/ui`, `@zos/sensor`, and `@zos/router`; refresh time with a timer; verify on a simulator or device. See `references/watchfaces.md`.
 - **Complex scripts need images.** The text widget does not shape Khmer, Devanagari, Arabic, or similar scripts. Pre-render fixed strings at build time and compose images; keep Latin and digits as live text.
 
 ## Watchfaces
 
-A watchface is the same project machinery with `appType: "watchface"` and `module.watchface.path` instead of `module.page`. The watchface docs still use global `hmUI` / `hmSensor` APIs rather than `@zos/ui`. Details and a manifest skeleton: `references/watchfaces.md`.
+A watchface is the same project machinery with `appType: "watchface"` and `module.watchface.path` instead of `module.page`. The entry uses `WatchFace({ build() {...}, onDestroy() {...} })`.
+
+On API 3.0+ firmware, import `@zos/ui`, `@zos/sensor`, and `@zos/router` inside watchface entries, as in Mini Programs. The global `hmUI` / `hmSensor` style shown in the watchface docs is the legacy 1.0 runtime and is not reliable on modern firmware: a missing global throws in `build()` and leaves a black face while `zeus build` still passes. `Time` has no change event (use a 1 second timer), `Step` and `HeartRate` need `data:user.hd.step` / `data:user.hd.heart_rate` permissions, and RUN buttons use `IMG_CLICK` over a normal `IMG` with `OUTDOOR_RUNNING` or an `@zos/router` fallback. Details, snippets, and the manifest skeleton: `references/watchfaces.md`.
 
 ## References
 
@@ -442,7 +445,7 @@ Read only what the task needs:
 | `references/recipes.md` | End-to-end voice-note flow, phone-side input without a camera, permissions, cross-page data, grouped widgets, debugging, deployment, known doc inconsistencies |
 | `references/troubleshooting.md` | Build errors (including the qjsc / ZML 0.0.50 failure), preview/install problems, runtime black screens, simulator Linux fixes, logs, Opus conversion |
 | `references/distribution.md` | ZAB packaging, console listing fields and icon sizes, paid apps, testing, review, Developer Mode vs public install, watchface submission |
-| `references/watchfaces.md` | Watchface app.json, drawing with `hmUI`, sensor/time data sources, build/submit |
+| `references/watchfaces.md` | Watchface app.json, @zos/ui drawing, @zos/sensor data, permissions, IMG_CLICK app jumps, build/test |
 
 Docs index for anything not covered: https://docs.zepp.com/docs/intro/
 
