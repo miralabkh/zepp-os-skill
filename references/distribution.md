@@ -18,6 +18,7 @@ Two distribution channels, and they are not the same:
 Build notes:
 
 - `zeus build` embeds intermediate products (`.ip-package`) in the `.zab`, which can make it about 9 MB. Run `zeus prune --ip` for a device-specific package, usually around 1 MB.
+- For watchfaces, `zeus build` without `-t` can bundle several screen resolutions (observed: Bip 6 390x450 and Bip Max 432x514). The console rejects multi-resolution watchface packages. Build with `zeus build -t "Amazfit Bip 6"` (or the target device product name) and check `manifest.json` inside the `.zab` for `appType` and the platform list.
 - In Zeus 1.9.3, `app.icon` is resolved under `assets/<target>.<st>/icon.png`, not the project root. Put the icon in the shape folder, or copy it there from the asset script.
 - The launcher name comes from `app.appName` and the matching `i18n.<locale>.appName`. Update both when renaming an app.
 
@@ -70,4 +71,53 @@ The docs show the category choices only in an image. Read the actual list in the
 
 ## Watchfaces
 
-Watchfaces use the same console but a separate submission page: https://docs.zepp.com/docs/distribute/watchface/. They use `appType: "watchface"` and `module.watchface.path` instead of `module.page`.
+Watchfaces use the same console account but a **separate submission page**: https://docs.zepp.com/docs/distribute/watchface/. They use `appType: "watchface"` and `module.watchface.path` instead of `module.page`.
+
+### Console setup (verified in the Zepp console)
+
+- Create and submit the watchface under **My Service → Application Service → Watchface** (left nav), not **Application**. The Application list is for Mini Programs.
+- A watchface entry gets its **own `appId`**, separate from any Application entry. Put that watchface `appId` in `app.json` and rebuild; the package `appId` must match the watchface entry.
+- App and watchface names must be unique per developer account. Creating a watchface with the same name as an existing Application entry fails with a duplicate-name error. Rename the unused Application entry (or delete it if the console offers Delete) to free the name.
+- Uploading a watchface `.zab` on the Application submission page fails with **"Package type is inaccurate, make sure it is an application package"**. That means the file is a watchface package (`manifest.json` has `"appType":"watchface"`) and the page is wrong. Switch to the Watchface page.
+
+### Build the watchface package
+
+1. Set `app.appId` to the watchface entry `appId`, and `app.vender` to the developer name.
+2. Build for one device group: `zeus build -t "Amazfit Bip 6"` (product names come from the Zeus device cache; `zeus build` with no `-t` may include several resolutions).
+3. `zeus prune --ip`
+4. Verify with `unzip -p dist/<file>.zab manifest.json`. It must show `"appType":"watchface"`, the expected `version`, and one `screenResolution`.
+5. Upload that `.zab`. Supported devices and version are auto-detected from it.
+
+If the console says **"The package supports devices with multiple resolutions (390*450, 432*514). Please ensure all supported devices share the same resolution."**, the build pulled in another device group such as Bip Max. Rebuild with an explicit `-t` for the single product name and confirm `manifest.json` has one platform.
+
+### Watchface release fields
+
+- **Country/region**, **watchface installer/package**, supported devices (auto-detected), watchface category, watchface language, work statement.
+- **Watchface category** choices observed in the console: `Abundant Data`, `Simplicity`, `Sense of Technology`, `Classic`, `BizStyle`. Pick the one that honestly matches the face; a data-heavy face with steps, battery and heart rate is `Abundant Data`.
+- **Watch Face Preview (square screen):** one image required, **390x450** matching the device, PNG or GIF, at most 1 MB, **non-AOD preview only** (do not upload the dim Always-On version). This is separate from the 360x360 store screenshots; a normal-mode render of the watch face works.
+- Per language: watchface name, description, details, preview image.
+- **Watch Face Description:** plain-language summary of what the face shows, its style, and whether it needs an account or network.
+- **Review Notes:** short notes for the reviewer: supported device and API_LEVEL, which permissions the face requests and why, whether it makes network requests or collects data, and what buttons do (for example the RUN button opens outdoor running).
+- **Work Statement:** the submission flow lists a work statement file alongside the ZAB package; have the text ready when the release page asks.
+
+### Submission info markdown file
+
+Before opening the console, write all submission info into one markdown file, for example `<watchface>/store/SUBMISSION.md`, so the user can copy-paste each field. Include:
+
+- App name, watchface `appId`, version and `version.code`, package path, supported device and resolution, API_LEVEL.
+- Console page to use (Watchface, not Application) and build command (`zeus build -t "<device>"`, then `zeus prune --ip`).
+- Category, language, watchface preview path (390x450 non-AOD), store icon, system icon, store screenshot paths.
+- Watch Face Description text, Review Notes text, privacy statement, calling permissions, SDK declaration ("none" if none), and work statement.
+
+### Watchface store assets
+
+Same console asset rules as apps:
+
+- **Store icon:** 240x240 PNG, transparent background, circular artwork, no filled margins around the circle.
+- **System icon:** 248x248 px, 240x240 px of opaque content plus a 4 px transparent safety zone on all four sides. Avoid pure black backgrounds and do not put transparency inside the artwork.
+- **Store screenshots:** 360x360 PNG, transparent background, three or more recommended.
+  - Circular device: face centered, no margins around it.
+  - Rectangular device: face centered, equal transparent margins left and right, zero margin top and bottom. Example: a 390x450 face scales to 312x360, placed at `x=24` on a 360x360 transparent canvas.
+- **Privacy statement / calling permissions:** for a local-only face state that nothing is collected and data is read on-device only; list only the sensor permissions the face actually uses.
+
+Review takes 1 to 5 working days. Rejections are fixed with Edit and resubmitted; approved updates use Update / Version Upgrade with a higher `version.code`.

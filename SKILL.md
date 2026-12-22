@@ -382,16 +382,20 @@ recorder.stop()
 
 1. Create the app at https://console.zepp.com and copy the assigned `appId`.
 2. Set `app.appId` and `app.vender` in `app.json`. The scaffold values `20001` and `zepp` are placeholders.
-3. `zeus build` produces the ZAB in `dist/`. `version.code` must increase on every release.
+3. `zeus build -t "<device>"` produces the ZAB in `dist/`; run `zeus prune --ip`. `version.code` must increase on every release.
 4. Fill the listing: country/region, category, package, supported devices (auto-detected), version (auto-detected), language, icon (240x240 transparent PNG), three or more screenshots (360x360 transparent PNG), privacy statement, calling permissions, and an SDK declaration if any.
 5. Submit for approval. Review is typically 1 to 5 working days. Rejections are fixed with Edit and resubmitted. Updates use Version Upgrade.
 
 - The privacy statement must fully describe collection, use, and sharing. A local-only app should say it collects nothing.
 - Review readiness: the app must be usable without a private account or real customer data. Ship demo data so a reviewer can exercise the main flow, and avoid trademark logos and "official" claims.
 - No developer fee or paid-app mechanism is documented. Treat the store as free apps unless the console says otherwise.
-- Watchfaces use the same console with a separate submission page.
+- **Watchfaces are submitted from a separate console page:** My Service → Application Service → **Watchface**, not Application. A watchface entry has its own `appId`; names are unique per account across apps and watchfaces.
+- **Watchface preview field:** Watch Face Preview (square screen) wants one 390x450 PNG/GIF under 1 MB, normal (non-AOD) mode. Store screenshots stay 360x360 transparent PNG.
+- **Watchface categories seen in the console:** Abundant Data, Simplicity, Sense of Technology, Classic, BizStyle. A face with steps, battery and heart rate fits Abundant Data.
+- **Watchface review fields** include Watch Face Description, Review Notes for the reviewer, and a work statement.
+- **Write the submission info to a markdown file.** When preparing a release, create a copy-paste ready file such as `<project>/store/SUBMISSION.md` holding every console field: appId, package path, device/version, category, description, review notes, privacy statement, permissions, and asset paths. See `references/distribution.md`.
 
-Full checklist, asset rules, and unknowns: `references/distribution.md`.
+Full checklist, asset rules, and watchface console errors: `references/distribution.md`.
 
 ## Common pitfalls
 
@@ -420,6 +424,9 @@ Full checklist, asset rules, and unknowns: `references/distribution.md`.
 - **Image `src` is relative to the flattened asset root.** `assets/default.s/khmer/bg.png` is referenced as `src: 'khmer/bg.png'`, not `assets/khmer/bg.png`.
 - **Page errors are silent.** Wrap `build()` in `try/catch` while developing and draw a full-screen `FILL_RECT` plus a `TEXT` with `e.message` and a stage label. A black screen otherwise gives no clue.
 - **Watchface black screen is usually a runtime throw in `build()`.** `zeus build` passes even when a watchface calls missing legacy globals (`hmUI`, `hmSensor`), uses the nonexistent `TIME` change event, or reads a sensor without its `data:user.hd.*` permission. Use `@zos/ui`, `@zos/sensor`, and `@zos/router`; refresh time with a timer; verify on a simulator or device. See `references/watchfaces.md`.
+- **`zeus build` without `-t` can bundle multiple screen resolutions.** A watchface build picked up both Bip 6 (390x450) and Bip Max (432x514), and the console rejected it: "The package supports devices with multiple resolutions ... ensure all supported devices share the same resolution." Build with `zeus build -t "Amazfit Bip 6"` and check `manifest.json` in the `.zab` for one platform.
+- **A watchface ZAB uploaded on the Application page fails** with "Package type is inaccurate, make sure it is an application package". Submit watchfaces under Application Service → Watchface, and check the watchface `appId` matches `app.json` (it differs from any Application entry ID).
+- **App and watchface names collide per account.** If creating a watchface says the name is duplicate, rename or delete the unused Application entry with that name. A watchface preview is a 390x450 non-AOD PNG/GIF under 1 MB; the 360x360 transparent PNGs are store screenshots.
 - **Complex scripts need images.** The text widget does not shape Khmer, Devanagari, Arabic, or similar scripts. Pre-render fixed strings at build time and compose images; keep Latin and digits as live text.
 
 ## Watchfaces
