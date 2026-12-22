@@ -100,9 +100,9 @@ The watchface release form has these fields:
 - **Supported Devices:** auto-detected after uploading the package.
 - **Watchface category:** choices observed in the console are `Abundant Data`, `Simplicity`, `Sense of Technology`, `Classic`, `BizStyle`. Pick the one that honestly matches the face; a data-heavy face with steps, battery and heart rate is `Abundant Data`.
 - **Watch Face Language:** English, Chinese (Simplified), or Chinese (Traditional); English is the default.
-- **Watch Face Description:** plain-language summary in two or three simple sentences: what the face shows, its style, and whether it needs an account or network.
+- **Watch Face Description:** up to 400 characters. Plain-language summary in two or three simple sentences: what the face shows, its style, and whether it needs an account or network.
 - **Watch Face Preview (square screen):** one image required, **390x450** matching the device, PNG or GIF, at most 1 MB, **non-AOD preview only** (do not upload the dim Always-On version). Use the face's normal-mode `preview.png` (390x450); do not use a `preview@2x.png` or the 360x360 store screenshots.
-- **Review Notes:** short notes for the reviewer: supported device and API_LEVEL, which permissions the face requests and why, whether it makes network requests or collects data, and what buttons do (for example the RUN button opens outdoor running). Leave out obvious packaging facts such as "watch face only, no Mini Program pages or side service".
+- **Review Notes:** console help text: "Provide review notes to help reviewers quickly understand this submission." Keep it short: supported device and API_LEVEL, which permissions the face requests and why, whether it makes network requests or collects data, and what buttons do (for example the RUN button opens outdoor running). Leave out obvious packaging facts such as "watch face only, no Mini Program pages or side service".
 - **Work Statement:** an agreement checkbox confirming the developer read and agreed to the copyright terms and takes responsibility for the copyright of the work.
 
 ### Submission info markdown file
