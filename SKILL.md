@@ -390,10 +390,10 @@ recorder.stop()
 - Review readiness: the app must be usable without a private account or real customer data. Ship demo data so a reviewer can exercise the main flow, and avoid trademark logos and "official" claims.
 - No developer fee or paid-app mechanism is documented. Treat the store as free apps unless the console says otherwise.
 - **Watchfaces are submitted from a separate console page:** My Service → Application Service → **Watchface**, not Application. A watchface entry has its own `appId`; names are unique per account across apps and watchfaces.
-- **Watchface preview field:** Watch Face Preview (square screen) wants one 390x450 PNG/GIF under 1 MB, normal (non-AOD) mode. Store screenshots stay 360x360 transparent PNG.
+- **Watchface preview field:** Watch Face Preview (square screen) wants the face's normal `preview.png`, one 390x450 PNG/GIF under 1 MB, normal (non-AOD) mode. Not `preview@2x.png`.
 - **Watchface categories seen in the console:** Abundant Data, Simplicity, Sense of Technology, Classic, BizStyle. A face with steps, battery and heart rate fits Abundant Data.
-- **Watchface review fields** include Watch Face Description, Review Notes for the reviewer, and a work statement.
-- **Write the submission info to a markdown file.** When preparing a release, create a copy-paste ready file such as `<project>/store/SUBMISSION.md` holding every console field: appId, package path, device/version, category, description, review notes, privacy statement, permissions, and asset paths. See `references/distribution.md`.
+- **Watchface release form fields:** appId, Watch Face Name, Developer, package, Distribution Regions, Supported Devices (auto-detected), Watchface category, Watch Face Language, Watch Face Description, Watch Face Preview, Review Notes, and the Work Statement checkbox. No store icon, system icon, store screenshots, privacy statement, calling permissions, or SDK declaration.
+- **Write the submission info to a markdown file.** When preparing a release, create a concise copy-paste ready file such as `<project>/store/SUBMISSION.md` holding the watchface release form values: appId, Watch Face Name, Developer, package path, Distribution Regions, Supported Devices, category, language, short description, preview path, review notes, and Work Statement checkbox. No Watch Face Details section. See `references/distribution.md`.
 
 Full checklist, asset rules, and watchface console errors: `references/distribution.md`.
 
@@ -426,7 +426,7 @@ Full checklist, asset rules, and watchface console errors: `references/distribut
 - **Watchface black screen is usually a runtime throw in `build()`.** `zeus build` passes even when a watchface calls missing legacy globals (`hmUI`, `hmSensor`), uses the nonexistent `TIME` change event, or reads a sensor without its `data:user.hd.*` permission. Use `@zos/ui`, `@zos/sensor`, and `@zos/router`; refresh time with a timer; verify on a simulator or device. See `references/watchfaces.md`.
 - **`zeus build` without `-t` can bundle multiple screen resolutions.** A watchface build picked up both Bip 6 (390x450) and Bip Max (432x514), and the console rejected it: "The package supports devices with multiple resolutions ... ensure all supported devices share the same resolution." Build with `zeus build -t "Amazfit Bip 6"` and check `manifest.json` in the `.zab` for one platform.
 - **A watchface ZAB uploaded on the Application page fails** with "Package type is inaccurate, make sure it is an application package". Submit watchfaces under Application Service → Watchface, and check the watchface `appId` matches `app.json` (it differs from any Application entry ID).
-- **App and watchface names collide per account.** If creating a watchface says the name is duplicate, rename or delete the unused Application entry with that name. A watchface preview is a 390x450 non-AOD PNG/GIF under 1 MB; the 360x360 transparent PNGs are store screenshots.
+- **App and watchface names collide per account.** If creating a watchface says the name is duplicate, rename or delete the unused Application entry with that name. A watchface preview is the face's normal `preview.png`, a 390x450 non-AOD PNG/GIF under 1 MB.
 - **Complex scripts need images.** The text widget does not shape Khmer, Devanagari, Arabic, or similar scripts. Pre-render fixed strings at build time and compose images; keep Latin and digits as live text.
 
 ## Watchfaces

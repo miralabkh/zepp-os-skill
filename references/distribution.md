@@ -92,32 +92,31 @@ If the console says **"The package supports devices with multiple resolutions (3
 
 ### Watchface release fields
 
-- **Country/region**, **watchface installer/package**, supported devices (auto-detected), watchface category, watchface language, work statement.
-- **Watchface category** choices observed in the console: `Abundant Data`, `Simplicity`, `Sense of Technology`, `Classic`, `BizStyle`. Pick the one that honestly matches the face; a data-heavy face with steps, battery and heart rate is `Abundant Data`.
-- **Watch Face Preview (square screen):** one image required, **390x450** matching the device, PNG or GIF, at most 1 MB, **non-AOD preview only** (do not upload the dim Always-On version). This is separate from the 360x360 store screenshots; a normal-mode render of the watch face works.
-- Per language: watchface name, description, details, preview image.
-- **Watch Face Description:** plain-language summary of what the face shows, its style, and whether it needs an account or network.
-- **Review Notes:** short notes for the reviewer: supported device and API_LEVEL, which permissions the face requests and why, whether it makes network requests or collects data, and what buttons do (for example the RUN button opens outdoor running).
-- **Work Statement:** the submission flow lists a work statement file alongside the ZAB package; have the text ready when the release page asks.
+The watchface release form has these fields:
+
+- **appId**, **Watch Face Name**, **Developer**.
+- **Watch Face Installation Package:** the `.zab` file (free download after release).
+- **Distribution Regions:** Global or Selected Countries or Regions.
+- **Supported Devices:** auto-detected after uploading the package.
+- **Watchface category:** choices observed in the console are `Abundant Data`, `Simplicity`, `Sense of Technology`, `Classic`, `BizStyle`. Pick the one that honestly matches the face; a data-heavy face with steps, battery and heart rate is `Abundant Data`.
+- **Watch Face Language:** English, Chinese (Simplified), or Chinese (Traditional); English is the default.
+- **Watch Face Description:** plain-language summary in two or three simple sentences: what the face shows, its style, and whether it needs an account or network.
+- **Watch Face Preview (square screen):** one image required, **390x450** matching the device, PNG or GIF, at most 1 MB, **non-AOD preview only** (do not upload the dim Always-On version). Use the face's normal-mode `preview.png` (390x450); do not use a `preview@2x.png` or the 360x360 store screenshots.
+- **Review Notes:** short notes for the reviewer: supported device and API_LEVEL, which permissions the face requests and why, whether it makes network requests or collects data, and what buttons do (for example the RUN button opens outdoor running). Leave out obvious packaging facts such as "watch face only, no Mini Program pages or side service".
+- **Work Statement:** an agreement checkbox confirming the developer read and agreed to the copyright terms and takes responsibility for the copyright of the work.
 
 ### Submission info markdown file
 
-Before opening the console, write all submission info into one markdown file, for example `<watchface>/store/SUBMISSION.md`, so the user can copy-paste each field. Include:
+Before opening the console, write the release form values into one markdown file, for example `<watchface>/store/SUBMISSION.md`, so the user can copy-paste each field. Keep it a concise copy-paste sheet of the console field values above:
 
-- App name, watchface `appId`, version and `version.code`, package path, supported device and resolution, API_LEVEL.
-- Console page to use (Watchface, not Application) and build command (`zeus build -t "<device>"`, then `zeus prune --ip`).
-- Category, language, watchface preview path (390x450 non-AOD), store icon, system icon, store screenshot paths.
-- Watch Face Description text, Review Notes text, privacy statement, calling permissions, SDK declaration ("none" if none), and work statement.
+- appId, Watch Face Name, Developer, package path and size.
+- Distribution Regions, Supported Devices (auto-detected), Watchface category, Watch Face Language.
+- Watch Face Description text, Review Notes text, preview path (the face's normal `preview.png`, 390x450 non-AOD), and the Work Statement checkbox.
+
+Do not add a Watch Face Details section. Do not write console-navigation caveats such as "(not Application)" or obvious negatives in Review Notes; the sheet should state only the values to paste into the form.
 
 ### Watchface store assets
 
-Same console asset rules as apps:
-
-- **Store icon:** 240x240 PNG, transparent background, circular artwork, no filled margins around the circle.
-- **System icon:** 248x248 px, 240x240 px of opaque content plus a 4 px transparent safety zone on all four sides. Avoid pure black backgrounds and do not put transparency inside the artwork.
-- **Store screenshots:** 360x360 PNG, transparent background, three or more recommended.
-  - Circular device: face centered, no margins around it.
-  - Rectangular device: face centered, equal transparent margins left and right, zero margin top and bottom. Example: a 390x450 face scales to 312x360, placed at `x=24` on a 360x360 transparent canvas.
-- **Privacy statement / calling permissions:** for a local-only face state that nothing is collected and data is read on-device only; list only the sensor permissions the face actually uses.
+The watchface release form asks only for the fields listed above. It does not ask for a store icon, system icon, store screenshots, privacy statement, calling permissions, or SDK declaration; those are app listing fields, covered in the sections above. The only image the watchface form needs is the Watch Face Preview (square screen), which is the face's normal-mode `preview.png` at 390x450.
 
 Review takes 1 to 5 working days. Rejections are fixed with Edit and resubmitted; approved updates use Update / Version Upgrade with a higher `version.code`.
